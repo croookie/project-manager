@@ -11,6 +11,7 @@ Spring Boot REST API for project, membership, and task management, with JWT auth
 * Spring Data JPA / Hibernate
 * PostgreSQL
 * Flyway
+* Docker
 * Maven
 * JUnit, Mockito, MockMvc, H2
 
@@ -63,22 +64,26 @@ Protected requests require:
 
 * Debian or Ubuntu
 * JDK 21
-* PostgreSQL
+* Docker Engine
+* Docker Compose
 * Git
 
 Maven is included through the Maven Wrapper.
+PostgreSQL runs in a docker container.
 
 ## 1. Install dependencies
 
 ```bash
 sudo apt update
-sudo apt install -y git openjdk-21-jdk postgresql postgresql-client
+sudo apt install -y git openjdk-21-jdk
 ```
 
 Verify Java and Git:
 
 java -version
 git --version
+
+Docker must be installed from the official Docker repository before running the project. You may follow the [Docker Engine installation instructions on Debian](https://docs.docker.com/engine/install/debian).
 
 ## 2. Clone the repository
 
@@ -87,78 +92,41 @@ git clone https://github.com/croookie/project-manager.git
 cd project-manager
 ```
 
-## 3. Configure PostgreSQL
+## 3. Configure environment variables
 
-Start PostgreSQL:
+Run:
+```bash
+cp .env.example .env
+```
+
+Edit `.env` accordingly.
+
+Export environment variables:
+```bash
+set -a
+source .env
+set +a
+```
+
+## 4. Start PostgreSQL
 
 ```bash
-sudo service postgresql start
+docker compose up -d
 ```
 
-Set the PostgreSQL cluster to use the default port 5432:
-
-```bash
-sudo pg_lsclusters
-```
-
-Find your PostgreSQL version and cluster name in the output. For a standard installation with PostgreSQL 17:
-
-```bash
-sudo pg_ctlcluster 17 main stop
-sudo pg_conftool 17 main set port 5432
-sudo pg_ctlcluster 17 main start
-```
-
-Replace 17 with your installed PostgreSQL major version if necessary.
-
-Verify that PostgreSQL is accepting connections on port 5432:
-
-```bash
-pg_isready -h 127.0.0.1 -p 5432
-```
-
-## 4. Create the database and role
-
-Open a PostgreSQL administrative session:
-
-`sudo -u postgres psql`
-
-Create the application role and database:
-
-```sql
-CREATE ROLE project_manager_user
-WITH LOGIN PASSWORD 'your_secure_password';
-CREATE DATABASE project_manager_db
-OWNER project_manager_user;
-```
-
-Exit with `\q`.
-
-## 5. Configure environment variables
-
-```bash
-export DB_USERNAME="project_manager_user"
-export DB_PASSWORD="your_secure_password"
-export JWT_SECRET="your_random_secret"
-```
-
-`JWT_SECRET` must be at least 32 bytes for the configured HMAC algorithm.
-
-## 6. Apply database migrations
+## 5. Apply database migrations
 
 ```bash
 ./mvnw flyway:migrate`
 ```
 
-Flyway connects to `localhost:5432/project_manager_db` using `DB_USERNAME` and `DB_PASSWORD`.
+Flyway connects to `localhost:15432/project_manager_db` using `DB_USERNAME` and `DB_PASSWORD`.
 
-## 7. Start the application
+## 6. Start the application
 
 ```bash
 ./mvnw spring-boot:run
 ```
-
-The application uses the same database credentials and the default PostgreSQL connection at `localhost:5432/project_manager_db`.
 
 ## Tests
 
