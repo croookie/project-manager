@@ -80,8 +80,10 @@ sudo apt install -y git openjdk-21-jdk
 
 Verify Java and Git:
 
+```bash
 java -version
 git --version
+```
 
 Docker must be installed from the official Docker repository before running the project. You may follow the [Docker Engine installation instructions on Debian](https://docs.docker.com/engine/install/debian).
 
@@ -111,13 +113,13 @@ set +a
 ## 4. Start PostgreSQL
 
 ```bash
-docker compose up -d
+sudo docker compose up -d
 ```
 
 ## 5. Apply database migrations
 
 ```bash
-./mvnw flyway:migrate`
+./mvnw flyway:migrate
 ```
 
 Flyway connects to `localhost:15432/project_manager_db` using `DB_USERNAME` and `DB_PASSWORD`.
