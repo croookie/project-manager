@@ -63,9 +63,8 @@ Protected requests require:
 ## Prerequisites
 
 * Debian or Ubuntu
-* JDK 21
 * Docker Engine
-* Docker Compose
+* Docker Compose plugin
 * Git
 
 Maven is included through the Maven Wrapper.
@@ -75,17 +74,16 @@ PostgreSQL runs in a docker container.
 
 ```bash
 sudo apt update
-sudo apt install -y git openjdk-21-jdk
+sudo apt install -y git
 ```
 
-Verify Java and Git:
+Install Docker Engine and the Compose plugin by following the official [Docker Engine installation instructions on Debian](https://docs.docker.com/engine/install/debian).
 
+Verify the installation:
 ```bash
-java -version
-git --version
+sudo docker version
+sudo docker compose version
 ```
-
-Docker must be installed from the official Docker repository before running the project. You may follow the [Docker Engine installation instructions on Debian](https://docs.docker.com/engine/install/debian).
 
 ## 2. Clone the repository
 
@@ -103,32 +101,18 @@ cp .env.example .env
 
 Edit `.env` accordingly.
 
-Export environment variables:
-```bash
-set -a
-source .env
-set +a
-```
-
-## 4. Start PostgreSQL
+## 4. Build and start the application
 
 ```bash
-sudo docker compose up -d
+sudo docker compose up --build -d
 ```
+This builds the application image and starts the Spring Boot application
+and PostgreSQL. On startup, Flyway applies pending migrations from
+`src/main/resources/db/migration` before Hibernate validates the schema.
 
-## 5. Apply database migrations
+The application is available at `http://localhost:8080`.
 
-```bash
-./mvnw flyway:migrate
-```
-
-Flyway connects to `localhost:15432/project_manager_db` using `DB_USERNAME` and `DB_PASSWORD`.
-
-## 6. Start the application
-
-```bash
-./mvnw spring-boot:run
-```
+PostgreSQL is accessible internally through the Docker network and is not published to the host.
 
 ## Tests
 
@@ -166,12 +150,10 @@ src/
 └── test/
     ├── java/
     └── resources/
-        └── application-test.properties
+        └── application.properties
 
 ```
 
 # Configuration
 
-* PostgreSQL must be running before migrations or application startup.
-* Flyway migrations are applied manually using ./mvnw flyway:migrate.
 * Database credentials and JWT secrets should be supplied through environment variables and never committed to the repository.

@@ -1,13 +1,24 @@
 services:
+  app:
+    image: project-manager
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+
   db:
     image: postgres:17
-    ports:
-      - "15432:5432"
-    restart: unless-stopped
     environment:
       POSTGRES_DB: project_manager_db
       POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
+    restart: unless-stopped
     volumes:
       - data:/var/lib/postgresql/data
 
